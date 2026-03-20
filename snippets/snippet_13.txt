@@ -1,4 +1,3 @@
-
-### 2.3. 스크립트 실행 로그 (예시)
-
-작업 수행 중 실행된 스크립트의 일부 로그 출력입니다.
+# Terminal
+git clone https://github.com/your-repo/my-awesome-service.git # 가상의 레포지토리 URL
+cd my-awesome-service

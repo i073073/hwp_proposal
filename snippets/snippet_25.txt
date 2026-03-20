@@ -1,4 +1,77 @@
+graph TD
+    subgraph User
+        A[Web Browser]
+        B[Mobile App]
+    end
 
-### 2.5. 성능 벤치마킹 결과
+    subgraph AWS Cloud
+        subgraph Edge Network
+            C[Route 53] --> D[CloudFront (CDN)]
+            D --> E[WAF]
+            E --> F[API Gateway]
+        end
 
-최적화 구현 전후의 시스템 성능을 벤치마킹하여 다음과 같은 결과를 얻었습니다.
+        subgraph Core Services (EKS Cluster)
+            F --> G[Auth Service]
+            F --> H[User Service]
+            F --> I[Product Service]
+            F --> J[Order Service]
+            F --> K[Payment Service Proxy]
+            F --> L[Notification Service]
+            G -- JWT Token --> H
+            G -- JWT Token --> I
+            G -- JWT Token --> J
+            G -- JWT Token --> K
+            G -- JWT Token --> L
+        end
+
+        subgraph Data Layer
+            H --> M[RDS PostgreSQL]
+            I --> M
+            J --> M
+            K --> M
+            L --> M
+            N[ElastiCache (Redis)]
+            G --> N
+            H --> N
+            I --> N
+            J --> N
+            O[S3 (Object Storage)]
+            I --> O
+            L --> O
+            P[OpenSearch (ELK Stack)]
+            Q[CloudWatch Logs]
+        end
+
+        subgraph Asynchronous Processing
+            J --> R[SQS (Order Events)]
+            K --> R
+            R --> S[Lambda (Event Processor)]
+            S --> L
+            S --> M
+            S --> N
+        end
+
+        subgraph External Services
+            K --> T[Payment Gateway API]
+            L --> U[SMS Service API]
+            L --> V[Email Service API]
+        end
+
+        subgraph DevOps & Monitoring
+            W[CodePipeline/CodeBuild/CodeDeploy]
+            X[Prometheus/Grafana]
+            Y[CloudWatch Alarms]
+            Z[AWS Config]
+        end
+
+        A --> C
+        B --> C
+        O --> D
+        Q --> P
+        Q --> Y
+        W -- Deploy --> Core Services
+        X -- Monitor --> Core Services
+        X -- Monitor --> Data Layer
+        Y -- Alert --> Admin
+    end

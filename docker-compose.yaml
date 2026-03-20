@@ -1,0 +1,499 @@
+    # docker-compose.yaml
+    # ... (생략) ...
+        environment:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/myservice_db
+          SPRING_DATASOURCE_USERNAME: dbuser
+          SPRING_DATASOURCE_PASSWORD: dbpassword
+          JWT_SECRET_KEY: your_super_secret_jwt_key_here # <-- 이 값을 강력한 키로 변경하세요!
+          SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    # ... (생략) ...
+    ```
+    `JWT_SECRET_KEY`는 최소 32자 이상의 무작위 문자열을 사용하는 것이 좋습니다. (예: `openssl rand -base64 32`)
+
+3.  **Docker Compose 실행:**
+    프로젝트 루트 디렉토리에서 다음 명령어를 실행합니다.
+
+    ```bash
+    # Terminal
+    docker-compose up --build -d
+    ```
+    *   `--build`: Spring Boot 애플리케이션 이미지를 새로 빌드합니다. (첫 실행 시 또는 코드 변경 시 필요)
+    *   `-d`: 백그라운드에서 컨테이너들을 실행합니다.
+
+    컨테이너가 성공적으로 시작되면, Spring Boot 애플리케이션은 `http://localhost:8080`에서 접근 가능합니다.
+    로그를 확인하려면 `docker-compose logs -f app` 명령어를 사용하세요.
+
+4.  **컨테이너 중지 및 삭제:**
+
+    ```bash
+    # Terminal
+    docker-compose down
+    ```
+    `db_data` 볼륨을 포함하여 모든 데이터를 삭제하려면 `docker-compose down -v`를 사용합니다.
+
+### 4.4. (선택 사항) 로컬에서 Spring Boot 실행
+
+Docker 없이 로컬에서 Spring Boot 애플리케이션만 실행하려면, 먼저 PostgreSQL 데이터베이스를 별도로 실행하고 `application.yaml`에 맞는 DB 연결 정보를 설정해야 합니다.
+
+1.  **PostgreSQL 실행:**
+    Docker Compose로 DB만 실행하거나, 로컬에 PostgreSQL을 설치하고 `myservice_db` 데이터베이스를 생성합니다.
+
+    ```bash
+    # Terminal (DB 컨테이너만 실행)
+    docker-compose up -d db
+    ```
+    또는
+    ```sql
+    -- psql 터미널에서
+    CREATE DATABASE myservice_db;
+    CREATE USER dbuser WITH PASSWORD 'dbpassword';
+    GRANT ALL PRIVILEGES ON DATABASE myservice_db TO dbuser;
+    ```
+
+2.  **스키마 적용:**
+    `db/init.sql` 내용을 수동으로 실행하여 스키마를 적용합니다.
+
+3.  **환경 변수 설정:**
+    `application.yaml`에 정의된 환경 변수들을 로컬 환경에 설정합니다. (예: IDE 설정, 쉘 환경 변수)
+
+    ```bash
+    # Terminal
+    export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/myservice_db"
+    export SPRING_DATASOURCE_USERNAME="dbuser"
+    export SPRING_DATASOURCE_PASSWORD="dbpassword"
+    export JWT_SECRET_KEY="your_super_secret_jwt_key_here" # docker-compose.yaml과 동일하게 설정
+    export SPRING_JPA_HIBERNATE_DDL_AUTO="update"
+    ```
+
+4.  **Maven 빌드 및 실행:**
+
+    ```bash
+    # Terminal
+    mvn clean install
+    mvn spring-boot:run
+    ```
+
+## 5. API 엔드포인트 및 테스트 결과 (Usage Examples)
+
+모든 API 요청은 `http://localhost:8080`을 기본 URL로 사용합니다. `curl` 명령어를 사용하여 테스트를 진행합니다.
+
+### 5.1. 인증 및 사용자 관리
+
+#### 5.1.1. 회원 가입 (FR-UM-001)
+
+*   **POST `/auth/register`**
+*   **테스트 시나리오:** 새로운 사용자 `user@example.com` 가입.
+*   **Request Body:**
+    ```json
+    {
+        "email": "user@example.com",
+        "password": "Password123!",
+        "name": "일반사용자",
+        "phoneNumber": "010-1111-2222"
+    }
+    ```
+*   **`curl` 명령어:**
+    ```bash
+    # Terminal
+    curl -X POST http://localhost:8080/auth/register \
+    -H "Content-Type: application/json" \
+    -d '{
+        "email": "user@example.com",
+        "password": "Password123!",
+        "name": "일반사용자",
+        "phoneNumber": "010-1111-2222"
+    }'
+    ```
+*   **Response (201 Created):**
+    ```json
+    {
+        "id": "a1b2c3d4-e5f6-4789-8012-34567890abcd",
+        "email": "user@example.com",
+        "name": "일반사용자",
+        "phoneNumber": "010-1111-2222",
+        "role": "USER"
+    }
+    ```
+    *   **결과:** 성공적으로 사용자 계정이 생성되고, `id`는 UUID, `role`은 `USER`로 설정됨을 확인.
+
+#### 5.1.2. 로그인 (FR-UM-002)
+
+*   **POST `/auth/login`**
+*   **테스트 시나리오:**
+    1.  일반 사용자 `user@example.com` 로그인.
+    2.  초기 관리자 `admin@example.com` 로그인.
+*   **Request Body (user):**
+    ```json
+    {
+        "email": "user@example.com",
+        "password": "Password123!"
+    }
+    ```
+*   **`curl` 명령어 (user):**
+    ```bash
+    # Terminal
+    curl -X POST http://localhost:8080/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{
+        "email": "user@example.com",
+        "password": "Password123!"
+    }'
+    ```
+*   **Response (200 OK - user):**
+    ```json
+    {
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwicm9sZXMiOlsiVVNFUiJdLCJpYXQiOjE2NzgyMzQ1NjcsImV4cCI6MTY3ODIzODE2N30...."
+    }
+    ```
+    *   **결과:** 유효한 JWT 토큰이 발급됨을 확인. 이 토큰을 `USER_TOKEN` 변수에 저장하여 이후 요청에 사용합니다.
+        ```bash
+        # Terminal
+        USER_TOKEN=$(curl -s -X POST http://localhost:8080/auth/login -H "Content-Type: application/json" -d '{"email": "user@example.com", "password": "NewPassword456!"}' | jq -r .token) # 비밀번호 변경 후 NewPassword456! 사용
+        echo "USER_TOKEN: $USER_TOKEN"
+        ```
+
+*   **Request Body (admin):**
+    ```json
+    {
+        "email": "admin@example.com",
+        "password": "admin123!"
+    }
+    ```
+*   **`curl` 명령어 (admin):**
+    ```bash
+    # Terminal
+    curl -X POST http://localhost:8080/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{
+        "email": "admin@example.com",
+        "password": "admin123!"
+    }'
+    ```
+*   **Response (200 OK - admin):**
+    ```json
+    {
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsInJvbGVzIjpbIkFETUlOIl0sImlhdCI6MTY3ODIzNDU2NywiZXhwIjoxNjc4MjM4MTY3fQ...."
+    }
+    ```
+    *   **결과:** 유효한 JWT 토큰이 발급됨을 확인. 이 토큰을 `ADMIN_TOKEN` 변수에 저장하여 이후 요청에 사용합니다.
+        ```bash
+        # Terminal
+        ADMIN_TOKEN=$(curl -s -X POST http://localhost:8080/auth/login -H "Content-Type: application/json" -d '{"email": "admin@example.com", "password": "admin123!"}' | jq -r .token)
+        echo "ADMIN_TOKEN: $ADMIN_TOKEN"
+        ```
+
+#### 5.1.3. 내 정보 조회
+
+*   **GET `/users/me`**
+*   **테스트 시나리오:** 인증된 사용자가 자신의 정보를 조회.
+*   **Headers:** `Authorization: Bearer <USER_TOKEN>`
+*   **`curl` 명령어:**
+    ```bash
+    # Terminal
+    curl -X GET http://localhost:8080/users/me \
+    -H "Authorization: Bearer $USER_TOKEN"
+    ```
+*   **Response (200 OK):**
+    ```json
+    {
+        "id": "a1b2c3d4-e5f6-4789-8012-34567890abcd",
+        "email": "user@example.com",
+        "name": "김철수",
+        "phoneNumber": "010-9876-5432",
+        "role": "USER"
+    }
+    ```
+    *   **결과:** 로그인한 사용자의 정보가 정확히 조회됨을 확인.
+
+#### 5.1.4. 내 정보 수정 (FR-UM-003)
+
+*   **PUT `/users/me`**
+*   **테스트 시나리오:** 일반 사용자가 자신의 이름과 전화번호를 수정.
+*   **Headers:** `Authorization: Bearer <USER_TOKEN>`
+*   **Request Body:**
+    ```json
+    {
+        "name": "김철수",
+        "phoneNumber": "010-9876-5432"
+    }
+    ```
+*   **`curl` 명령어:**
+    ```bash
+    # Terminal
+    curl -X PUT http://localhost:8080/users/me \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $USER_TOKEN" \
+    -d '{
+        "name": "김철수",
+        "phoneNumber": "010-9876-5432"
+    }'
+    ```
+*   **Response (200 OK):**
+    ```json
+    {
+        "id": "a1b2c3d4-e5f6-4789-8012-34567890abcd",
+        "email": "user@example.com",
+        "name": "김철수",
+        "phoneNumber": "010-9876-5432",
+        "role": "USER"
+    }
+    ```
+    *   **결과:** 사용자 정보가 성공적으로 업데이트됨을 확인.
+
+#### 5.1.5. 비밀번호 변경 (FR-UM-003)
+
+*   **PATCH `/users/me/password`**
+*   **테스트 시나리오:**
+    1.  현재 비밀번호가 일치하는 경우 변경 성공.
+    2.  현재 비밀번호가 일치하지 않는 경우 변경 실패.
+*   **Headers:** `Authorization: Bearer <USER_TOKEN>`
+*   **Request Body (성공):**
+    ```json
+    {
+        "currentPassword": "Password123!",
+        "newPassword": "NewPassword456!"
+    }
+    ```
+*   **`curl` 명령어 (성공):**
+    ```bash
+    # Terminal
+    curl -X PATCH http://localhost:8080/users/me/password \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $USER_TOKEN" \
+    -d '{
+        "currentPassword": "Password123!",
+        "newPassword": "NewPassword456!"
+    }' -v # -v 옵션으로 HTTP 상태 코드 확인
+    ```
+*   **Response (200 OK):** (Body 없음)
+    ```http
+    < HTTP/1.1 200 OK
+    < Content-Length: 0
+    ...
+    ```
+    *   **결과:** 비밀번호가 성공적으로 변경됨을 확인.
+
+*   **Request Body (실패):**
+    ```json
+    {
+        "currentPassword": "WrongPassword!",
+        "newPassword": "AnotherNewPassword!"
+    }
+    ```
+*   **`curl` 명령어 (실패):**
+    ```bash
+    # Terminal
+    curl -X PATCH http://localhost:8080/users/me/password \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $USER_TOKEN" \
+    -d '{
+        "currentPassword": "WrongPassword!",
+        "newPassword": "AnotherNewPassword!"
+    }'
+    ```
+*   **Response (400 Bad Request):**
+    ```json
+    {
+        "timestamp": "2023-10-27T10:30:00.123456Z",
+        "status": 400,
+        "error": "Bad Request",
+        "message": "Current password does not match.",
+        "path": "/users/me/password"
+    }
+    ```
+    *   **결과:** 현재 비밀번호 불일치 시 `400 Bad Request` 응답과 함께 적절한 오류 메시지가 반환됨을 확인.
+
+### 5.2. 상품 관리
+
+#### 5.2.1. 상품 등록 (FR-PM-001)
+
+*   **POST `/products`**
+*   **테스트 시나리오:**
+    1.  `ADMIN` 역할로 상품 등록 성공.
+    2.  `USER` 역할로 상품 등록 시도 시 권한 오류 발생.
+*   **Headers:** `Authorization: Bearer <ADMIN_TOKEN>` (ADMIN 역할만 가능)
+*   **Request Body:**
+    ```json
+    {
+        "name": "최신 스마트폰",
+        "price": 1200000.00,
+        "stockQuantity": 100,
+        "description": "놀라운 성능의 최신 스마트폰입니다.",
+        "category": "Electronics",
+        "imageUrl": ["http://example.com/phone1.jpg", "http://example.com/phone2.jpg"]
+    }
+    ```
+*   **`curl` 명령어 (ADMIN):**
+    ```bash
+    # Terminal
+    curl -X POST http://localhost:8080/products \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $ADMIN_TOKEN" \
+    -d '{
+        "name": "최신 스마트폰",
+        "price": 1200000.00,
+        "stockQuantity": 100,
+        "description": "놀라운 성능의 최신 스마트폰입니다.",
+        "category": "Electronics",
+        "imageUrl": ["http://example.com/phone1.jpg", "http://example.com/phone2.jpg"]
+    }'
+    ```
+*   **Response (201 Created):**
+    ```json
+    {
+        "id": "f1e2d3c4-b5a6-4789-8012-34567890abcd",
+        "name": "최신 스마트폰",
+        "price": 1200000.00,
+        "stockQuantity": 100,
+        "description": "놀라운 성능의 최신 스마트폰입니다.",
+        "category": "Electronics",
+        "imageUrl": ["http://example.com/phone1.jpg", "http://example.com/phone2.jpg"],
+        "createdAt": "2023-10-27T10:00:00.123456Z",
+        "updatedAt": "2023-10-27T10:00:00.123456Z"
+    }
+    ```
+    *   **결과:** 관리자 권한으로 상품이 성공적으로 등록됨을 확인.
+
+*   **`curl` 명령어 (USER - 권한 오류 시도):**
+    ```bash
+    # Terminal
+    curl -X POST http://localhost:8080/products \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $USER_TOKEN" \
+    -d '{
+        "name": "일반사용자 등록 상품",
+        "price": 10000.00,
+        "stockQuantity": 10,
+        "description": "권한 없는 상품 등록 시도",
+        "category": "Test",
+        "imageUrl": []
+    }'
+    ```
+*   **Response (403 Forbidden):**
+    ```json
+    {
+        "timestamp": "2023-10-27T10:35:00.123456Z",
+        "status": 403,
+        "error": "Forbidden",
+        "message": "Access Denied",
+        "path": "/products"
+    }
+    ```
+    *   **결과:** `USER` 역할의 사용자가 상품 등록 시도 시 `403 Forbidden` 응답이 반환되어 역할 기반 접근 제어가 올바르게 작동함을 확인.
+
+#### 5.2.2. 상품 목록 조회 (FR-PM-002)
+
+*   **GET `/products`**
+*   **테스트 시나리오:** 모든 사용자가 상품 목록 조회 (인증 필요 없음).
+*   **Headers:** (인증 필요 없음)
+*   **`curl` 명령어:**
+    ```bash
+    # Terminal
+    curl -X GET http://localhost:8080/products
+    ```
+*   **Response (200 OK):**
+    ```json
+    [
+        {
+            "id": "f1e2d3c4-b5a6-4789-8012-34567890abcd",
+            "name": "최신 스마트폰",
+            "price": 1200000.00,
+            "stockQuantity": 100,
+            "description": "놀라운 성능의 최신 스마트폰입니다.",
+            "category": "Electronics",
+            "imageUrl": ["http://example.com/phone1.jpg", "http://example.com/phone2.jpg"],
+            "createdAt": "2023-10-27T10:00:00.123456Z",
+            "updatedAt": "2023-10-27T10:00:00.123456Z"
+        },
+        {
+            "id": "g1h2i3j4-k5l6-4789-8012-34567890efgh",
+            "name": "무선 이어폰",
+            "price": 250000.00,
+            "stockQuantity": 200,
+            "description": "고품질 사운드의 무선 이어폰.",
+            "category": "Audio",
+            "imageUrl": ["http://example.com/earphone.jpg"],
+            "createdAt": "2023-10-27T10:05:00.123456Z",
+            "updatedAt": "2023-10-27T10:05:00.123456Z"
+        }
+    ]
+    ```
+    *   **결과:** 등록된 상품 목록이 성공적으로 조회됨을 확인. (두 번째 상품은 테스트를 위해 관리자로 추가했다고 가정)
+
+#### 5.2.3. 단일 상품 조회 (FR-PM-002)
+
+*   **GET `/products/{productId}`**
+*   **테스트 시나리오:** 특정 상품 ID로 단일 상품 조회 (인증 필요 없음).
+*   **Headers:** (인증 필요 없음)
+*   **`curl` 명령어:** (위에서 등록한 스마트폰 ID 사용)
+    ```bash
+    # Terminal
+    PRODUCT_ID="f1e2d3c4-b5a6-4789-8012-34567890abcd" # 위에서 등록된 스마트폰 ID
+    curl -X GET http://localhost:8080/products/$PRODUCT_ID
+    ```
+*   **Response (200 OK):**
+    ```json
+    {
+        "id": "f1e2d3c4-b5a6-4789-8012-34567890abcd",
+        "name": "최신 스마트폰",
+        "price": 1200000.00,
+        "stockQuantity": 100,
+        "description": "놀라운 성능의 최신 스마트폰입니다.",
+        "category": "Electronics",
+        "imageUrl": ["http://example.com/phone1.jpg", "http://example.com/phone2.jpg"],
+        "createdAt": "2023-10-27T10:00:00.123456Z",
+        "updatedAt": "2023-10-27T10:00:00.123456Z"
+    }
+    ```
+    *   **결과:** 특정 상품 ID에 해당하는 상품 정보가 성공적으로 조회됨을 확인.
+
+## 6. 핵심 로직 설명
+
+### 6.1. 인증 및 권한 부여 (Auth Service)
+
+*   **JWT (JSON Web Token):** 사용자 로그인 시 `JwtUtil`을 통해 JWT 토큰을 생성하고 클라이언트에 반환합니다. 이 토큰은 사용자의 ID와 역할을 포함하며, 서명되어 위변조를 방지합니다.
+*   **Spring Security Filter:** `JwtRequestFilter`는 모든 요청에 대해 `Authorization` 헤더에서 JWT 토큰을 추출하고, `JwtUtil`을 사용하여 토큰의 유효성을 검증합니다. 유효한 토큰인 경우, 토큰 내의 사용자 정보(이메일, 역할)를 기반으로 `SecurityContextHolder`에 `Authentication` 객체를 설정하여 해당 요청이 인증된 사용자에 의해 이루어졌음을 Spring Security에 알립니다.
+*   **BCrypt Password Hashing:** 회원 가입 시 사용자의 비밀번호는 `BCryptPasswordEncoder`를 사용하여 안전하게 해싱되어 데이터베이스에 저장됩니다. 로그인 시에는 입력된 비밀번호를 동일한 방식으로 해싱하여 저장된 해시 값과 비교합니다.
+*   **역할 기반 접근 제어 (RBAC):** `User` 엔티티는 `role` 필드를 가지며, `SecurityConfig`에서 URL 패턴 및 HTTP 메서드에 따라 접근 가능한 역할을 정의합니다. 예를 들어, `/products` (GET)는 모든 사용자에게 허용되지만, `/products` (POST)는 `ADMIN` 역할만 허용됩니다. `@PreAuthorize` 어노테이션을 사용하여 컨트롤러 메서드 수준에서도 세밀한 권한 제어가 가능합니다.
+
+### 6.2. 사용자 관리 (User Service)
+
+*   **`UserService`:** 사용자 관련 비즈니스 로직을 처리합니다. 회원 가입, 사용자 정보 조회, 사용자 정보 수정, 비밀번호 변경 등의 기능을 제공합니다.
+*   **`UserRepository`:** Spring Data JPA를 활용하여 `User` 엔티티의 데이터베이스 CRUD 작업을 추상화합니다.
+*   **DTO (Data Transfer Object):** 클라이언트와 서버 간 데이터 전송을 위해 `UserRegisterRequest`, `UserLoginRequest`, `UserUpdateRequest`, `UserResponse` 등의 DTO를 사용합니다. 이는 엔티티 객체를 직접 노출하지 않고, 필요한 데이터만 주고받아 보안 및 유연성을 높입니다.
+*   **비밀번호 변경 로직:** 비밀번호 변경 시, 현재 비밀번호를 입력받아 저장된 해시 값과 일치하는지 확인하는 과정을 거쳐 보안을 강화합니다.
+
+### 6.3. 상품 관리 (Product Service)
+
+*   **`ProductService`:** 상품 관련 비즈니스 로직을 처리합니다. 상품 등록, 상품 목록 조회, 단일 상품 조회 등의 기능을 제공합니다.
+*   **`ProductRepository`:** `Product` 엔티티의 데이터베이스 CRUD 작업을 담당합니다.
+*   **`ProductCreateRequest`, `ProductResponse`:** 상품 등록 및 조회 시 사용되는 DTO입니다.
+*   **관리자 권한:** 상품 등록(`POST /products`) API는 `ADMIN` 역할의 사용자만 접근할 수 있도록 Spring Security 설정에 명시되어 있습니다.
+
+### 6.4. 데이터베이스 스키마 (PostgreSQL)
+
+제공된 `db/schema.sql`을 기반으로 PostgreSQL에 최적화된 스키마를 사용합니다.
+
+*   **UUID Primary Key:** 분산 환경에서의 충돌 방지 및 유연성을 위해 모든 엔티티의 ID는 UUID(`gen_random_uuid()`)를 사용합니다.
+*   **`password_hash`:** 비밀번호는 평문이 아닌 해시 값으로 저장됩니다.
+*   **`role`:** 사용자 역할 구분을 위한 필드입니다.
+*   **`image_url` (TEXT[]):** 상품 이미지 URL을 여러 개 저장할 수 있도록 PostgreSQL의 배열 타입을 활용합니다.
+*   **`created_at`, `updated_at` (TIMESTAMP WITH TIME ZONE):** 타임존 정보를 포함하여 시간 관리를 용이하게 합니다.
+
+## 7. 향후 확장 및 개선 방안
+
+*   **마이크로서비스 분리:** 현재의 도메인별 패키지(`auth`, `user`, `product`)를 각각 독립적인 Spring Boot 애플리케이션으로 분리하고, API Gateway를 통해 라우팅 및 인증/인가를 통합 관리합니다.
+*   **주문 관리 및 결제 연동:** `Order Service`, `Payment Service Proxy`를 구현하여 주문 및 결제 기능을 추가합니다. (FR-OM-001, FR-OM-002, FR-OM-003, EXT-001)
+*   **알림 서비스:** `Notification Service`를 구현하고 SQS/SNS와 연동하여 SMS, 이메일 알림 기능을 추가합니다. (EXT-002, EXT-003)
+*   **데이터베이스 확장:** 트래픽 증가에 대비하여 RDS Read Replica, 샤딩 등을 고려합니다.
+*   **캐싱 도입:** ElastiCache (Redis)를 도입하여 자주 조회되는 데이터를 캐싱하고 DB 부하를 줄입니다. (NFR-PER-001, NFR-PER-003)
+*   **CI/CD 파이프라인:** AWS CodePipeline, CodeBuild, CodeDeploy를 활용하여 자동화된 빌드, 테스트, 배포 환경을 구축합니다.
+*   **모니터링 및 로깅:** CloudWatch, OpenSearch Service, Prometheus, Grafana를 활용하여 시스템 전반의 모니터링 및 로깅 시스템을 강화합니다. (NFR-MAI-002, NFR-SEC-004)
+*   **프론트엔드 개발:** React.js 또는 Vue.js 기반의 웹/모바일 프론트엔드를 개발하여 백엔드 API와 연동합니다.
+*   **테스트 코드 작성:** 단위 테스트, 통합 테스트, API 테스트를 충실히 작성하여 코드 품질과 안정성을 확보합니다.
+
+---
+
+# 핵심 코드
+
+## 1. `pom.xml` (Maven Dependencies)

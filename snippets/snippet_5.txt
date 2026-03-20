@@ -1,6 +1,51 @@
-# logs/redis_monitor.log
-# Example Redis MONITOR output snippet
-1672531200.000000 [0 127.0.0.1:51234] "GET" "system_settings"
-1672531200.000000 [0 127.0.0.1:51235] "GET" "customer_profile:CUST001"
-1672531200.000000 [0 127.0.0.1:51236] "GET" "system_settings"
-1672531200.000000 [0 127.0.0.1:51237] "SETEX" "customer_profile:CUST003" "86400" "{...}"
+sequenceDiagram
+    participant User
+    participant Web/Mobile App
+    participant API Gateway
+    participant Auth Service
+    participant Order Service
+    participant Product Service
+    participant Payment Service Proxy
+    participant Payment Gateway
+    participant SQS
+    participant Lambda
+    participant Notification Service
+    participant RDS
+    participant ElastiCache
+
+    User->>Web/Mobile App: 1. 상품 선택 및 장바구니 담기
+    Web/Mobile App->>API Gateway: 2. 로그인 요청 (이메일/비밀번호)
+    API Gateway->>Auth Service: 3. 인증 요청
+    Auth Service->>RDS: 4. 사용자 정보 조회 및 비밀번호 검증
+    Auth Service-->>ElastiCache: 5. JWT 토큰 생성 및 세션 저장
+    Auth Service-->>API Gateway: 6. JWT 토큰 반환
+    API Gateway-->>Web/Mobile App: 7. JWT 토큰 반환
+    Web/Mobile App->>API Gateway: 8. 주문 생성 요청 (상품 ID, 수량, 배송지, 결제 정보) + JWT
+    API Gateway->>Auth Service: 9. JWT 유효성 검증
+    Auth Service-->>API Gateway: 10. 유효성 검증 결과
+    API Gateway->>Order Service: 11. 주문 생성 요청
+    Order Service->>Product Service: 12. 상품 재고 확인
+    Product Service->>RDS: 13. 상품 정보 조회
+    RDS-->>Product Service: 14. 상품 정보 반환
+    Product Service-->>Order Service: 15. 재고 확인 결과
+    Order Service->>Payment Service Proxy: 16. 결제 요청 (결제 정보, 금액)
+    Payment Service Proxy->>Payment Gateway: 17. 외부 PG사 결제 API 호출
+    Payment Gateway-->>Payment Service Proxy: 18. 결제 결과 (성공/실패)
+    Payment Service Proxy-->>Order Service: 19. 결제 결과
+    alt 결제 성공
+        Order Service->>RDS: 20. 주문 정보 저장 (상태: 결제 완료)
+        Order Service->>SQS: 21. 주문 완료 이벤트 발행 (비동기 처리)
+        SQS->>Lambda: 22. 이벤트 수신 및 처리
+        Lambda->>Product Service: 23. 상품 재고 감소 요청
+        Product Service->>RDS: 24. 재고 업데이트
+        Lambda->>Notification Service: 25. 주문 완료 알림 요청
+        Notification Service->>External Services: 26. SMS/이메일 발송
+        Notification Service-->>Lambda: 27. 알림 발송 결과
+        Lambda-->>SQS: 28. 처리 완료
+    else 결제 실패
+        Order Service->>RDS: 20'. 주문 정보 저장 (상태: 결제 실패)
+        Order Service-->>API Gateway: 21'. 결제 실패 응답
+    end
+    Order Service-->>API Gateway: 29. 주문 생성 결과 반환
+    API Gateway-->>Web/Mobile App: 30. 주문 생성 결과 반환
+    Web/Mobile App->>User: 31. 주문 완료/실패 메시지 표시

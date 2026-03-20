@@ -1,0 +1,63 @@
+# db/schema.sql
+-- 사용자 테이블
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- UUID 사용으로 분산 환경에서 충돌 방지
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL, -- BCrypt 등 강력한 해싱 알고리즘 사용
+    name VARCHAR(100) NOT NULL,
+    phone_number VARCHAR(20),
+    role VARCHAR(50) DEFAULT 'USER' NOT NULL, -- USER, ADMIN 등 역할 구분 (NFR-SEC-002)
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 상품 테이블
+CREATE TABLE products (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
+    stock_quantity INT NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+    description TEXT,
+    category VARCHAR(100),
+    image_url TEXT[], -- 이미지 다중 업로드 지원을 위해 배열 타입 고려
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 주문 테이블
+CREATE TABLE orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    order_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    total_amount DECIMAL(10, 2) NOT NULL CHECK (total_amount >= 0),
+    status VARCHAR(50) NOT NULL DEFAULT 'PENDING', -- ENUM 대신 VARCHAR로 유연성 확보 (PENDING, PROCESSING, SHIPPED, DELIVERED, CANCELLED, FAILED_PAYMENT 등)
+    shipping_address TEXT NOT NULL,
+    payment_method VARCHAR(50), -- 신용카드, 간편결제 등
+    payment_transaction_id VARCHAR(255), -- PG사 트랜잭션 ID
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 주문 상품 상세 테이블 (N:M 관계 해소)
+CREATE TABLE order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID NOT NULL,
+    product_id UUID NOT NULL,
+    product_name VARCHAR(255) NOT NULL, -- 주문 시점의 상품명 (상품명 변경에 영향받지 않도록)
+    quantity INT NOT NULL CHECK (quantity > 0),
+    price_at_order DECIMAL(10, 2) NOT NULL CHECK (price_at_order >= 0), -- 주문 시점의 가격
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- 감사 로그 테이블 (NFR-SEC-004)
+CREATE TABLE audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID, -- NULL 허용 (시스템 작업 등)
+    action_type VARCHAR(100) NOT NULL, -- 예: USER_LOGIN, PRODUCT_CREATE, ORDER_STATUS_UPDATE
+    entity_type VARCHAR(100), -- 예: USER, PRODUCT, ORDER
+    entity_id UUID, -- 관련 엔티티 ID
+    details JSONB, -- 변경된 데이터, IP 주소 등 상세 정보
+    timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

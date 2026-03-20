@@ -1,91 +1,75 @@
-안녕하세요! 테크니컬 라이터로서 제공해주신 정보를 바탕으로 전문적이고 매력적인 `README.md`를 작성해 드립니다. 
-
-비어 있던 10명의 에이전트 역할은 생성된 파일(트랜잭션 필터링, 성능 모니터링, 설정 관리 등)의 맥락에 맞추어 프로젝트가 유기적으로 돌아가는 것처럼 자연스럽게 부여하여 완성도를 높였습니다.
-
----
-
-```markdown
 # 🚀 hwp_proposal
 
-**hwp_proposal**은 대용량 트랜잭션 데이터를 효율적으로 필터링하고, 시스템의 성능 및 부하 상태를 지속적으로 모니터링하기 위해 구축된 자동화 파이프라인 프로젝트입니다. 10개의 특화된 AI 에이전트가 협력하여 개발 및 검증을 수행했습니다.
+**hwp_proposal**은 고객의 요구사항을 완벽히 분석하여 설득력 있는 제안서를 작성하고, 이와 동시에 실제 작동하는 '실행 가능한 프로그램'을 구축하여 제공하는 End-to-End 제안 및 개발 자동화 프로젝트입니다. 
+
+이 프로젝트는 비즈니스 전략부터 아키텍처 설계, 코드 구현, QA, 그리고 최종 문서화까지 각 분야의 최고 전문가들로 구성된 팀에 의해 체계적으로 운영됩니다.
 
 ---
 
-## 👥 팀 구성 (Multi-Agent System)
+## 👥 팀 구성 (Team Composition)
 
-본 프로젝트는 10명의 특화된 에이전트가 각자의 역할을 수행하며 유기적으로 협력하여 구축되었습니다.
+본 프로젝트는 성공적인 제안과 완벽한 소프트웨어 산출물을 위해 세분화된 전문가 그룹이 협력합니다.
 
-- **에이전트 1 역할:** 🎯 **Project Manager** (전체 프로젝트 파이프라인 기획 및 일정 조율)
-- **에이전트 2 역할:** ⚙️ **System Architect** (`system_settings.yaml` 등 시스템 환경 및 설정 설계)
-- **에이전트 3 역할:** 💾 **Data Engineer** (`sample_input.json` 등 데이터 입출력 구조 및 파이프라인 설계)
-- **에이전트 4 역할:** 💻 **Backend Developer** (`transaction_filter.py` 핵심 비즈니스 로직 구현)
-- **에이전트 5 역할:** 🧪 **QA Engineer** (`load_test_results.md` 부하 테스트 시나리오 작성 및 실행)
-- **에이전트 6 역할:** 📈 **DevOps Engineer** (`ongoing_performance_monitor.md` 지속적 성능 모니터링 체계 구축)
-- **에이전트 7 역할:** 📝 **Technical Writer** (프로젝트 산출물 및 README 문서화)
-- **에이전트 8 역할:** 🛡️ **Security Analyst** (트랜잭션 데이터 필터링 시 보안 및 예외 처리 검증)
-- **에이전트 9 역할:** 📦 **Deployment Specialist** (`requirements.txt` 등 의존성 및 배포 환경 구성)
-- **에이전트 10 역할:** 🔍 **Code Reviewer** (전체 코드 품질 검수 및 최적화 피드백)
+*   **Project Director & Business Strategist**: 프로젝트의 전체 비즈니스 전략을 수립하고, 제안서와 실행 가능한 프로그램이 고객의 요구사항을 완벽히 충족하도록 팀을 리드합니다.
+*   **Technical Requirements Engineer**: 공고문과 요구사항을 철저히 분석하여 명시적/암묵적 요구사항과 핵심 성공 요인을 마크다운 문서로 명확히 정의합니다.
+*   **Proposal Governance & Compliance Lead**: 제안서 및 소프트웨어 결과물이 법률, 계약, 제출 규정 등 모든 절차적/형식적 요구사항을 100% 준수하도록 검토합니다.
+*   **Technical Solution Architect**: 요구사항을 바탕으로 최적의 기술 아키텍처를 설계하고, 실행 가능한 프로그램을 위한 구체적인 기술 스택과 구현 방안을 마크다운으로 제시합니다.
+*   **Lead Software Engineer**: 아키텍처 설계를 바탕으로 실제 작동하는 '실행 가능한 프로그램'의 핵심 코드를 작성하고, 개발 내역을 마크다운으로 문서화합니다.
+*   **QA & DevOps Engineer**: 작성된 코드를 테스트하고, 누구나 즉시 실행할 수 있도록 패키징(예: Docker)하며, 테스트 결과 및 실행 가이드를 마크다운으로 작성합니다.
+*   **Cost & Resource Estimator**: 설계 및 구현에 필요한 정확한 비용, 인력 자원, 일정을 산정하여 경제적 타당성을 마크다운 리포트로 작성합니다.
+*   **Solution Content Architect**: 분석, 설계, 산정 결과를 통합하여 제안서의 핵심 내용과 전략을 구조화하고 설득력 있는 초안을 마크다운으로 작성합니다.
+*   **Technical Writer & Diagram Specialist**: 기술적 내용을 명확히 다듬고, 아키텍처 및 데이터 흐름을 고품질의 시각 자료(Mermaid 등 마크다운 지원 포맷)로 작성합니다.
+*   **Proposal Quality & Editorial Lead**: 최종 제안서와 실행 가능한 프로그램의 정합성을 검토하고, 논리적 일관성과 설득력을 극대화하여 최종 마크다운 산출물을 완성합니다.
 
 ---
 
-## ✨ 주요 기능 (Key Features)
+## ✨ 주요 기능 (Main Features)
 
-1. **트랜잭션 데이터 필터링 (Transaction Filtering)**
-   - 입력된 JSON 형태의 원시 데이터에서 유효한 트랜잭션만 빠르고 정확하게 추출 및 필터링합니다.
-2. **유연한 시스템 설정 (Configuration Management)**
-   - YAML 기반의 설정 파일을 통해 코드 수정 없이 시스템의 동작 방식과 임계치를 쉽게 변경할 수 있습니다.
-3. **성능 및 부하 모니터링 (Performance & Load Monitoring)**
-   - 시스템 부하 테스트 결과를 기록하고, 지속적인 성능 모니터링 지표를 마크다운 리포트 형태로 자동 문서화하여 병목 현상을 추적합니다.
+1.  **데이터 기반 맞춤형 제안 생성**: 샘플 학습 데이터를 바탕으로 고객의 요구사항에 최적화된 제안서 초안 및 챗봇 응답 모델을 구성합니다.
+2.  **실행 가능한 산출물 제공**: 단순한 문서 형태의 제안을 넘어, 실제 구동 가능한 프로그램의 기반 환경을 제공합니다.
+3.  **유연한 환경 설정**: YAML 기반의 설정 파일을 통해 챗봇 및 시스템의 동작 방식을 프로젝트의 성격에 맞게 손쉽게 커스터마이징할 수 있습니다.
+4.  **표준화된 패키지 관리**: `requirements.txt`를 통한 일관된 의존성 관리로 누구나 동일한 환경에서 프로젝트를 실행하고 테스트할 수 있습니다.
 
 ---
 
 ## 📂 파일 구성 (File Structure)
 
-프로젝트의 디렉토리 및 파일 구성은 다음과 같습니다.
+현재 프로젝트는 핵심 구동 및 설정을 위한 다음 파일들로 구성되어 있습니다.
 
 ```text
 hwp_proposal/
 ├── config/
-│   └── system_settings.yaml           # 시스템 전반의 환경 설정 및 파라미터 정의 파일
+│   └── chatbot_settings.yaml     # 챗봇 시스템의 프롬프트, 모델 파라미터 등 핵심 환경 설정 파일
 ├── data/
-│   └── sample_input.json              # 트랜잭션 필터링 테스트를 위한 샘플 입력 데이터
-├── reports/
-│   ├── load_test_results.md           # 시스템 부하 테스트 결과 및 분석 리포트
-│   └── ongoing_performance_monitor.md # 지속적인 시스템 성능 모니터링 기록 리포트
-├── src/
-│   └── features/
-│       └── transaction_filter.py      # 트랜잭션 데이터를 처리하고 필터링하는 핵심 로직
-└── requirements.txt                   # 프로젝트 실행에 필요한 파이썬 패키지 의존성 목록
+│   └── training_data_sample.json # 제안서 자동화 및 챗봇 학습을 위한 JSON 형식의 샘플 데이터
+└── requirements.txt              # 프로젝트 실행에 필요한 파이썬 라이브러리 및 패키지 의존성 목록
 ```
+
+> **참고:** 위 파일 목록은 현재까지 생성된 실제 파일 기준이며, 프로젝트 진행에 따라 실행 코드 및 마크다운 산출물들이 추가될 예정입니다.
 
 ---
 
-## 🚀 사용법 (Usage)
+## 💻 사용법 (Usage)
 
-### 1. 환경 설정 및 패키지 설치
-먼저 프로젝트를 클론하고, 필요한 파이썬 패키지를 설치합니다. (Python 3.8 이상 권장)
+프로젝트를 로컬 환경에 구성하고 실행하기 위한 기본 단계입니다.
 
+**1. 환경 준비 및 패키지 설치**
+프로젝트 루트 디렉토리에서 아래 명령어를 실행하여 필요한 파이썬 패키지를 설치합니다.
 ```bash
-# 의존성 패키지 설치
 pip install -r requirements.txt
 ```
 
-### 2. 시스템 설정 확인
-`config/system_settings.yaml` 파일을 열어 데이터 경로, 필터링 임계치 등 시스템 설정이 올바른지 확인하고 필요에 따라 수정합니다.
-
-### 3. 트랜잭션 필터링 실행
-샘플 데이터(`data/sample_input.json`)를 기반으로 트랜잭션 필터링 로직을 실행합니다.
-
-```bash
-# 트랜잭션 필터 모듈 실행
-python src/features/transaction_filter.py
+**2. 시스템 설정 구성**
+`config/chatbot_settings.yaml` 파일을 열어 프로젝트 요구사항에 맞게 챗봇 및 시스템 설정을 수정합니다.
+```yaml
+# config/chatbot_settings.yaml 예시 수정
+model_name: "gpt-4"
+temperature: 0.7
+max_tokens: 2048
 ```
 
-### 4. 리포트 확인
-시스템 실행 후 및 테스트 완료 후, `reports/` 디렉토리 내의 마크다운 파일들을 열어 시스템의 성능 지표와 부하 테스트 결과를 확인합니다.
-- `reports/load_test_results.md`
-- `reports/ongoing_performance_monitor.md`
+**3. 학습 데이터 확인 및 적용**
+`data/training_data_sample.json` 파일에 고객의 요구사항이나 도메인 지식을 추가하여 모델이 올바른 제안 컨텍스트를 이해할 수 있도록 데이터를 구성합니다.
 
 ---
-*Generated by Agent 7 (Technical Writer)*
-```
+*Document generated by Technical Writer & Diagram Specialist*

@@ -1,0 +1,23 @@
+# config/chatbot_settings.yaml
+chatbot:
+  name: "고객지원 챗봇"
+  version: "1.0.0"
+  default_language: "ko"
+  channels:
+    - name: "web_widget"
+      api_key: "WEB_WIDGET_API_KEY_EXAMPLE"
+      enabled: true
+    - name: "kakao_talk"
+      api_key: "KAKAO_TALK_API_KEY_EXAMPLE"
+      enabled: false # 초기에는 비활성화
+  nlu_model:
+    path: "models/nlu_model_v1.pkl"
+    threshold: 0.75 # 의도 파악 신뢰도 임계값
+  knowledge_base:
+    type: "elasticsearch"
+    host: "localhost:9200"
+    index: "customer_faq"
+  handoff:
+    enabled: true
+    queue_id: "customer_service_queue"
+    max_wait_time_seconds: 300

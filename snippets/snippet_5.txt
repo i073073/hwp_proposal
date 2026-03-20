@@ -1,0 +1,6 @@
+# logs/redis_monitor.log
+# Example Redis MONITOR output snippet
+1672531200.000000 [0 127.0.0.1:51234] "GET" "system_settings"
+1672531200.000000 [0 127.0.0.1:51235] "GET" "customer_profile:CUST001"
+1672531200.000000 [0 127.0.0.1:51236] "GET" "system_settings"
+1672531200.000000 [0 127.0.0.1:51237] "SETEX" "customer_profile:CUST003" "86400" "{...}"

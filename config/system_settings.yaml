@@ -1,0 +1,17 @@
+# config/system_settings.yaml
+application:
+  name: "Project Alpha"
+  version: "1.0.0"
+  environment: "production"
+database:
+  type: "PostgreSQL"
+  host: "localhost"
+  port: 5432
+  username: "admin"
+  password_env_var: "DB_PASSWORD"
+logging:
+  level: "INFO"
+  output_path: "/var/log/project_alpha.log"
+features:
+  enable_analytics: true
+  enable_notifications: false

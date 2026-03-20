@@ -1,0 +1,7 @@
+# logs/processing_script.log
+[2023-10-26 10:00:01] INFO: Starting data processing script...
+[2023-10-26 10:00:05] INFO: Loaded 3 records from data/sample_input.json
+[2023-10-26 10:00:10] INFO: Processing record TXN001 - Status: completed
+[2023-10-26 10:00:12] INFO: Processing record TXN002 - Status: pending
+[2023-10-26 10:00:15] INFO: Processing record TXN003 - Status: failed
+[2023-10-26 10:00:20] INFO: Data processing completed successfully.

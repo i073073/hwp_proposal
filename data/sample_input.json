@@ -1,0 +1,27 @@
+# data/sample_input.json
+[
+  {
+    "id": "TXN001",
+    "timestamp": "2023-10-26T10:00:00Z",
+    "amount": 150.75,
+    "currency": "USD",
+    "status": "completed",
+    "customer_id": "CUST001"
+  },
+  {
+    "id": "TXN002",
+    "timestamp": "2023-10-26T10:05:30Z",
+    "amount": 200.00,
+    "currency": "EUR",
+    "status": "pending",
+    "customer_id": "CUST002"
+  },
+  {
+    "id": "TXN003",
+    "timestamp": "2023-10-26T10:15:10Z",
+    "amount": 50.20,
+    "currency": "GBP",
+    "status": "failed",
+    "customer_id": "CUST001"
+  }
+]

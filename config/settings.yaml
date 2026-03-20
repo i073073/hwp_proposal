@@ -1,0 +1,14 @@
+# config/settings.yaml
+application:
+  name: "My Awesome App"
+  version: "1.0.0"
+  environment: "development"
+database:
+  type: "PostgreSQL"
+  host: "localhost"
+  port: 5432
+  user: "admin"
+  password: "secure_password"
+logging:
+  level: "INFO"
+  file: "/var/log/myapp/app.log"

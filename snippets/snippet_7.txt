@@ -1,0 +1,31 @@
+graph TD
+    subgraph "ABC 주식회사 기존 시스템"
+        A[ERP/CRM] --> B(Legacy DB)
+        C[각 부서별 시스템] --> D(파일/API)
+    end
+
+    subgraph "SmartFlow AI 솔루션 (클라우드 기반)"
+        E[데이터 수집/통합 모듈]
+        F[데이터 레이크 (Raw Data)]
+        G[AI 기반 데이터 전처리 모듈]
+        H[데이터 웨어하우스 (정제/가공 데이터)]
+        I[고급 분석/예측 모듈]
+        J[대시보드/시각화 모듈]
+        K[API Gateway]
+    end
+
+    subgraph "사용자 인터페이스"
+        L[웹/모바일 대시보드]
+        M[외부 연동 애플리케이션]
+    end
+
+    B -- 데이터 연동 --> E
+    D -- 데이터 연동 --> E
+    E -- 수집 --> F
+    F -- 전처리 --> G
+    G -- 저장 --> H
+    H -- 분석 --> I
+    I -- 시각화 --> J
+    J -- 제공 --> L
+    K -- API 연동 --> M
+    I -- API 제공 --> K
